@@ -1,0 +1,21 @@
+---
+interface Props {
+  class?: string;
+  /** Accessible label. Pass an empty string when the logo sits next to visible text. */
+  alt?: string;
+  /** Inline style, used for animation delay. */
+  style?: string;
+}
+
+const { class: className = '', alt = 'Producciones Mulatas', style } = Astro.props;
+---
+
+<img
+  src="/logo.webp"
+  alt={alt}
+  width="1536"
+  height="1024"
+  decoding="async"
+  class={`select-none object-contain ${className}`}
+  style={style}
+/>

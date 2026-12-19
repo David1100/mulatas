@@ -1,0 +1,35 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+<Layout title="Ubicación — Producciones Mulatas">
+  <Header />
+  <main class="mx-auto max-w-5xl px-6 py-16">
+    <div class="reveal" data-reveal>
+      <h1 class="font-display text-4xl md:text-5xl">Ubicación</h1>
+      <p class="mt-3 text-onyx-300">Te esperamos en el corazón de la ciudad.</p>
+    </div>
+    <div class="mt-10 grid gap-8 md:grid-cols-2">
+      <div class="reveal rounded-2xl border border-white/10 bg-onyx-800 p-6" data-reveal data-reveal-delay="100">
+        <h2 class="font-display text-xl">Dirección</h2>
+        <p class="mt-2 text-onyx-100">Calle 85 # 12-34, Zona Rosa<br />Bogotá, Colombia</p>
+        <h2 class="font-display mt-6 text-xl">Horarios</h2>
+        <ul class="mt-2 space-y-1 text-onyx-100">
+          <li>Lun - Jue: 6:00 PM - 2:00 AM</li>
+          <li>Vie - Sáb: 6:00 PM - 4:00 AM</li>
+          <li>Dom: 4:00 PM - 12:00 AM</li>
+        </ul>
+      </div>
+      <div class="reveal overflow-hidden rounded-2xl border border-white/10" data-reveal data-reveal-delay="180">
+        <iframe
+          title="Mapa"
+          src="https://www.google.com/maps?q=Bogota&output=embed"
+          class="h-80 w-full border-0"
+          loading="lazy"
+        ></iframe>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Layout>

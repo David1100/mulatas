@@ -1,0 +1,228 @@
+---
+import { FEATURED_EVENT } from '../data/event';
+
+const event = FEATURED_EVENT;
+const whatsappHref = `https://wa.me/${event.phone}?text=${encodeURIComponent(event.message)}`;
+---
+
+<section id="evento" class="relative isolate overflow-hidden scroll-mt-24">
+  <!-- Warm stage-light wash behind the section -->
+  <div
+    class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(37,211,102,0.16),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(253,120,2,0.18),transparent_55%)]"
+  >
+  </div>
+
+  <div class="mx-auto max-w-7xl px-6 py-16 md:py-20">
+    <!-- Announcement bar -->
+    <div class="reveal mb-8 flex flex-wrap items-center gap-3" data-reveal>
+      <span
+        class="inline-flex items-center gap-2 rounded-full bg-brand-gradient px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-onyx-950"
+      >
+        <span class="relative flex h-2 w-2">
+          <span
+            class="absolute inline-flex h-full w-full animate-ping rounded-full bg-onyx-950 opacity-60"
+          ></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-onyx-950"></span>
+        </span>
+        Próximo evento
+      </span>
+      <span class="text-sm text-onyx-300">{event.city}</span>
+    </div>
+
+    <div class="grid items-center gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:gap-12">
+      <!-- Poster -->
+      <div class="reveal" data-reveal>
+        <div class="relative mx-auto max-w-sm lg:max-w-none">
+          <div
+            class="absolute -inset-3 -z-10 rounded-[1.75rem] bg-gradient-to-br from-flame-500/25 via-transparent to-emerald-500/20 blur-xl"
+          >
+          </div>
+          <img
+            src={event.poster}
+            alt={`Afiche de ${event.artist} — ${event.eventName}`}
+            width="700"
+            height="918"
+            fetchpriority="high"
+            decoding="async"
+            class="w-full rounded-3xl border border-white/10 shadow-2xl"
+          />
+        </div>
+      </div>
+
+      <!-- Details -->
+      <div>
+        <p class="reveal text-sm font-semibold uppercase tracking-[0.3em] text-flame-400" data-reveal>
+          {event.eventName}
+        </p>
+
+        <h2 class="font-display reveal mt-3 text-5xl leading-none md:text-7xl" data-reveal data-reveal-delay="60">
+          {event.artist}
+        </h2>
+
+        <p class="reveal mt-4 text-lg text-onyx-200" data-reveal data-reveal-delay="120">
+          {event.dateLabel} · {event.time}
+        </p>
+        <p class="reveal text-lg text-onyx-300" data-reveal data-reveal-delay="140">
+          {event.city}
+        </p>
+
+        <!-- Countdown -->
+        <div class="reveal mt-7" data-reveal data-reveal-delay="200">
+          <p class="text-xs font-semibold uppercase tracking-[0.25em] text-onyx-400">
+            Faltan
+          </p>
+          <div class="mt-3 grid max-w-md grid-cols-4 gap-2" data-countdown>
+            {
+              (['days', 'hours', 'minutes', 'seconds'] as const).map((unit) => (
+                <div class="rounded-2xl border border-white/10 bg-onyx-800/80 px-2 py-3 text-center">
+                  <span
+                    class="font-display block text-3xl tabular-nums text-flame-400 md:text-4xl"
+                    data-countdown-value={unit}
+                  >
+                    --
+                  </span>
+                  <span class="mt-0.5 block text-[10px] uppercase tracking-widest text-onyx-400">
+                    {unit === 'days'
+                      ? 'Días'
+                      : unit === 'hours'
+                        ? 'Horas'
+                        : unit === 'minutes'
+                          ? 'Min'
+                          : 'Seg'}
+                  </span>
+                </div>
+              ))
+            }
+          </div>
+          <p class="mt-2 text-xs text-onyx-500" data-countdown-done hidden>
+            ¡Hoy es el gran día!
+          </p>
+        </div>
+
+        <!-- Lineup -->
+        <div class="reveal mt-7" data-reveal data-reveal-delay="260">
+          <p class="text-xs font-semibold uppercase tracking-[0.25em] text-onyx-400">
+            Reparto
+          </p>
+          <ul class="mt-2 flex flex-wrap gap-2">
+            {
+              event.lineup.map((name) => (
+                <li class="rounded-full border border-white/10 bg-onyx-800 px-3.5 py-1.5 text-sm text-onyx-100">
+                  {name}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <!-- CTA -->
+        <div class="reveal mt-8 flex flex-wrap items-center gap-4" data-reveal data-reveal-delay="320">
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pressable bg-brand-gradient rounded-full px-8 py-3.5 font-semibold text-onyx-950"
+          >
+            Quiero mis boletas
+          </a>
+          <a
+            href="#distribucion"
+            class="pressable rounded-full border border-white/20 px-8 py-3.5 font-semibold text-white transition hover:border-flame-400 hover:text-flame-400"
+          >
+            Ver secciones
+          </a>
+        </div>
+
+        <!-- Palco numbers -->
+        <div class="reveal mt-7" data-reveal data-reveal-delay="380">
+          <p class="text-xs font-semibold uppercase tracking-[0.25em] text-onyx-400">
+            Palcos y reservas
+          </p>
+          <ul class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-onyx-200">
+            {
+              event.palcos.map((phone) => (
+                <li>
+                  <a
+                    href={`https://wa.me/57${phone}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="transition-colors hover:text-flame-400"
+                  >
+                    {phone}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  /*
+    Countdown to the featured event.
+
+    The target date is baked in at build time so the markup is correct
+    without JavaScript; the script only ticks it down live. If the show
+    has already started, the counter is replaced by a "today is the day"
+    note instead of showing negative numbers.
+  */
+  const EVENT_DATE = '2027-05-22T20:30:00';
+
+  function bindCountdown() {
+    const root = document.querySelector('[data-countdown]');
+    if (!root) return;
+
+    const target = new Date(EVENT_DATE).getTime();
+    const done = document.querySelector('[data-countdown-done]');
+    const values = {
+      days: root.querySelector('[data-countdown-value="days"]'),
+      hours: root.querySelector('[data-countdown-value="hours"]'),
+      minutes: root.querySelector('[data-countdown-value="minutes"]'),
+      seconds: root.querySelector('[data-countdown-value="seconds"]'),
+    };
+
+    function render() {
+      const diff = target - Date.now();
+
+      if (diff <= 0) {
+        root.setAttribute('hidden', '');
+        if (done) done.removeAttribute('hidden');
+        return false;
+      }
+
+      const s = Math.floor(diff / 1000);
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+
+      if (values.days) values.days.textContent = String(d);
+      if (values.hours) values.hours.textContent = String(h).padStart(2, '0');
+      if (values.minutes) values.minutes.textContent = String(m).padStart(2, '0');
+      if (values.seconds) values.seconds.textContent = String(sec).padStart(2, '0');
+      return true;
+    }
+
+    if (render()) {
+      const timer = window.setInterval(render, 1000);
+      // Stop the timer when the page is hidden — no point burning cycles.
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          window.clearInterval(timer);
+        } else if (render()) {
+          window.setInterval(render, 1000);
+        }
+      });
+    }
+  }
+
+  document.addEventListener('astro:page-load', bindCountdown);
+  if (document.readyState !== 'loading') {
+    bindCountdown();
+  } else {
+    document.addEventListener('DOMContentLoaded', bindCountdown, { once: true });
+  }
+</script>

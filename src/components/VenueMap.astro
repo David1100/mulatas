@@ -1,0 +1,254 @@
+---
+import {
+  LEFT_BLOCKS,
+  RIGHT_BLOCKS,
+  CENTRE_SEAT,
+  FRONT_ROW,
+  PLATFORM_ZONES,
+  PRICED_TABLES,
+  PRICED_ZONES,
+  SEAT_COLORS,
+  formatPrice,
+  type Seat,
+  type Zone,
+} from '../data/venue';
+
+interface Props {
+  /** Concert this map belongs to. */
+  event?: string;
+}
+
+const { event = 'La Noche del Chupe' } = Astro.props;
+
+const zoneColor = (z: Zone) => SEAT_COLORS[z.color];
+---
+
+<div class="map-scroll">
+  <div class="venue-map">
+    <!-- Legend -->
+  <div class="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+    {
+      (
+        [
+          ['white', 'Letra'],
+          ['yellow', 'Numerada'],
+          ['green', 'Numerada'],
+          ['red', 'Numerada'],
+          ['magenta', 'Plataforma'],
+          ['cyan', 'VIP'],
+        ] as const
+      ).map(([key, label]) => (
+        <span class="inline-flex items-center gap-1.5 text-onyx-300">
+          <span
+            class="inline-block h-3 w-3 rounded-sm"
+            style={`background-color:${SEAT_COLORS[key].bg}`}
+          />
+          {label}
+        </span>
+      ))
+    }
+  </div>
+
+  <!-- Stage -->
+  <div class="relative mb-6">
+    <div
+      class="stage relative overflow-hidden rounded-lg border-2 border-white/70 bg-white/5 py-6 text-center"
+    >
+      <span
+        class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-flame-400 to-transparent"
+      >
+      </span>
+      <span class="font-display text-3xl tracking-wide text-white sm:text-4xl">TARIMA</span>
+      <span class="mt-1 block text-[11px] uppercase tracking-[0.3em] text-flame-400">
+        {event}
+      </span>
+    </div>
+  </div>
+
+  <!-- Seating blocks + walkway -->
+  <div class="map-grid">
+    <!-- Left block -->
+    <div class="map-side">
+      {
+        LEFT_BLOCKS.map((row) => (
+          <div class="map-row">
+            {row.map((seat: Seat) => (
+              <button
+                type="button"
+                class="seat"
+                style={`background-color:${SEAT_COLORS[seat.color].bg};color:${SEAT_COLORS[seat.color].fg}`}
+                data-section={seat.section}
+                aria-label={`Sección ${seat.section}`}
+              >
+                {seat.label}
+              </button>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- Walkway -->
+    <div class="walkway">
+      <span class="walkway-label">PASARELA</span>
+    </div>
+
+    <!-- Right block -->
+    <div class="map-side">
+      {
+        RIGHT_BLOCKS.map((row) => (
+          <div class="map-row">
+            {row.map((seat: Seat) => (
+              <button
+                type="button"
+                class="seat"
+                style={`background-color:${SEAT_COLORS[seat.color].bg};color:${SEAT_COLORS[seat.color].fg}`}
+                data-section={seat.section}
+                aria-label={`Sección ${seat.section}`}
+              >
+                {seat.label}
+              </button>
+            ))}
+          </div>
+        ))
+      }
+      <div class="map-row justify-center">
+        <button
+          type="button"
+          class="seat seat-bridge"
+          style={`background-color:${SEAT_COLORS[CENTRE_SEAT.color].bg};color:${SEAT_COLORS[CENTRE_SEAT.color].fg}`}
+          data-section={CENTRE_SEAT.section}
+          aria-label={`Sección ${CENTRE_SEAT.section}`}
+        >
+          {CENTRE_SEAT.label}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Front row -->
+  <div class="mt-6 flex flex-wrap justify-center gap-1.5">
+    {
+      FRONT_ROW.map((seat: Seat) => (
+        <button
+          type="button"
+          class="seat seat-front"
+          style={`background-color:${SEAT_COLORS[seat.color].bg};color:${SEAT_COLORS[seat.color].fg}`}
+          data-section={seat.section}
+          aria-label={`Sección ${seat.section}`}
+        >
+          {seat.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <!-- Platform zones -->
+  <div class="mt-6 grid grid-cols-2 gap-2">
+    {
+      PLATFORM_ZONES.map((zone: Zone) => (
+        <button
+          type="button"
+          class="zone zone-tall"
+          style={`background-color:${zoneColor(zone).bg};color:${zoneColor(zone).fg}`}
+          data-section={zone.section}
+        >
+          {zone.name}
+        </button>
+      ))
+    }
+  </div>
+
+  <!-- Priced tables -->
+  <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+    {
+      PRICED_TABLES.map((zone: Zone) => (
+        <button
+          type="button"
+          class="zone zone-priced"
+          style={`background-color:${zoneColor(zone).bg};color:${zoneColor(zone).fg}`}
+          data-section={zone.section}
+          data-price={zone.price}
+        >
+          <span class="zone-name">{zone.name}</span>
+          <span class="zone-price">{zone.price ? formatPrice(zone.price) : ''}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <!-- Priced platform zones -->
+  <div class="mt-2 grid grid-cols-2 gap-2">
+    {
+      PRICED_ZONES.map((zone: Zone) => (
+        <button
+          type="button"
+          class="zone zone-priced"
+          style={`background-color:${zoneColor(zone).bg};color:${zoneColor(zone).fg}`}
+          data-section={zone.section}
+          data-price={zone.price}
+        >
+          <span class="zone-name">{zone.name}</span>
+          <span class="zone-price">{zone.price ? formatPrice(zone.price) : ''}</span>
+        </button>
+      ))
+    }
+  </div>
+  </div>
+
+  <!-- Selection readout: filled by the script below -->
+  <p class="map-readout" data-map-readout aria-live="polite">
+    <span class="text-onyx-400">Toca una sección para ver su detalle.</span>
+  </p>
+
+  <p class="map-hint sm:hidden">Desliza el mapa para ver todas las secciones →</p>
+</div>
+
+<script>
+  /*
+    Click-to-inspect. Each cell carries its section code and, for the priced
+    blocks, its price. Selecting one updates the readout below the map.
+
+    The listener is bound to the map element (not individual cells), so it
+    survives Astro's DOM swap on client-side navigation — the map element
+    is replaced, so we re-bind on astro:page-load.
+  */
+  function bindMap() {
+    const map = document.querySelector('.venue-map');
+    const readout = document.querySelector('[data-map-readout]');
+    if (!map || !readout) return;
+
+    map.addEventListener('click', (event) => {
+      const cell = (event.target as HTMLElement).closest<HTMLElement>('[data-section]');
+      if (!cell) return;
+
+      const section = cell.dataset.section ?? '';
+      const price = cell.dataset.price;
+
+      map.querySelectorAll('[data-section]').forEach((el) => {
+        el.classList.remove('is-selected');
+        el.removeAttribute('aria-pressed');
+      });
+      cell.classList.add('is-selected');
+      cell.setAttribute('aria-pressed', 'true');
+
+      // Only the human label, not the whole cell text (which includes the price).
+      const nameEl = cell.querySelector<HTMLElement>('.zone-name');
+      const label = (nameEl?.textContent ?? cell.textContent ?? '').trim();
+
+      const priceText = price
+        ? ` · $${Number(price).toLocaleString('es-CO')} por mesa`
+        : '';
+
+      readout.innerHTML = `<span class="font-semibold text-flame-400">Sección ${section}</span>
+        <span class="text-onyx-300">${label ? `(${label}) ` : ''}disponible${priceText}</span>`;
+    });
+  }
+
+  document.addEventListener('astro:page-load', bindMap);
+  if (document.readyState !== 'loading') {
+    bindMap();
+  } else {
+    document.addEventListener('DOMContentLoaded', bindMap, { once: true });
+  }
+</script>

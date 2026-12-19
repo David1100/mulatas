@@ -1,0 +1,109 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource/anton';
+import '@fontsource-variable/outfit';
+import '@fontsource/lobster';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Producciones Mulatas — Restaurante Bar & Conciertos',
+  description = 'El mejor restaurante bar de la ciudad: conciertos con artistas reconocidos, gastronomía y vida nocturna.',
+} = Astro.props;
+
+// Absolute URLs — social networks and crawlers cannot resolve relative paths.
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/logo.webp', Astro.site);
+---
+
+<!doctype html>
+<html lang="es" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/webp" href="/logo.webp" />
+    <link rel="apple-touch-icon" href="/logo.webp" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Producciones Mulatas" />
+    <meta property="og:locale" content="es_CO" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <title>{title}</title>
+    <ClientRouter />
+  </head>
+  <body class="min-h-screen bg-onyx-950 text-onyx-50 antialiased">
+    <slot />
+    <WhatsAppButton phone="573000000000" />
+    <script>
+      /*
+        Scroll reveal.
+
+        Astro's ClientRouter swaps the DOM on client-side navigation, so the
+        observer must be re-created after every swap. This plain <script> tag
+        is hoisted and bundled by Astro (never evaluated during SSR), and
+        Astro re-runs it after each navigation — so the astro:page-load
+        listener below stays wired up across the whole session.
+      */
+      const REVEAL_SELECTOR = '[data-reveal]';
+
+      function revealAll() {
+        document.querySelectorAll(REVEAL_SELECTOR).forEach((el) => {
+          el.setAttribute('data-revealed', '');
+          el.style.transitionDelay = '0ms';
+        });
+      }
+
+      function observe() {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (reduced || !('IntersectionObserver' in window)) {
+          revealAll();
+          return;
+        }
+
+        const items = Array.from(document.querySelectorAll(REVEAL_SELECTOR));
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const el = entry.target;
+              const delay = Number(el.dataset.revealDelay ?? 0);
+              el.style.transitionDelay = `${delay}ms`;
+              el.setAttribute('data-revealed', '');
+              observer.unobserve(el);
+            }
+          },
+          { rootMargin: '0px 0px -10% 0px', threshold: 0.01 }
+        );
+
+        items.forEach((el) => observer.observe(el));
+      }
+
+      document.addEventListener('astro:page-load', observe);
+
+      // astro:page-load covers client-side navigation. For the very first
+      // paint it may already have fired before this script ran, so kick the
+      // observer off directly once the DOM is parsed.
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', observe, { once: true });
+      } else {
+        observe();
+      }
+    </script>
+  </body>
+</html>
